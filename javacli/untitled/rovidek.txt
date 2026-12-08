@@ -1,0 +1,7 @@
+3;Bűnvadászok menete;2026-03-22;80;Mi Hazánk;Toroczkai László;Toroczkai László
+3;Bűnvadászok menete;2026-03-22;80;Mi Hazánk;Toroczkai László;Dúró Dóra
+3;Bűnvadászok menete;2026-03-22;80;Mi Hazánk;Toroczkai László;Apáti Bence
+3;Bűnvadászok menete;2026-03-22;80;Mi Hazánk;Toroczkai László;Fekete Péter
+4;Kutyafelvonulás;2026-04-05;12;MKKP;Kovács Gergő;Kovács Gergő
+4;Kutyafelvonulás;2026-04-05;12;MKKP;Kovács Gergő;Balázs Katalin
+4;Kutyafelvonulás;2026-04-05;12;MKKP;Kovács Gergő;Kiss Lilla

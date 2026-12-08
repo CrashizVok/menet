@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fejlesztői súgó</title>
+  <style>
+    :root {
+      --background: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #edf4f7;
+      --text: #182b38;
+      --muted: #667985;
+      --primary: #1b6b7f;
+      --primary-soft: #dceef3;
+      --border: #dbe5ea;
+      --code: #17242d;
+      --code-text: #edf7fa;
+      --accent: #dfaa45;
+      --shadow: 0 14px 40px rgba(35, 70, 86, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(135deg, rgba(27, 107, 127, 0.06), transparent 38%),
+        var(--background);
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      background: rgba(255, 255, 255, 0.96);
+      border-right: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--primary);
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(27, 107, 127, 0.24);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .menu {
+      display: grid;
+      gap: 8px;
+    }
+
+    .menu-button {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--muted);
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: 160ms ease;
+    }
+
+    .menu-button:hover {
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .menu-button:focus-visible {
+      outline: 3px solid rgba(27, 107, 127, 0.22);
+      outline-offset: 2px;
+    }
+
+    .menu-button.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-color: rgba(27, 107, 127, 0.12);
+      font-weight: 700;
+    }
+
+    .menu-number {
+      display: grid;
+      place-items: center;
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+    }
+
+    .content {
+      min-width: 0;
+      padding: 32px;
+    }
+
+    .content-inner {
+      width: min(100%, 980px);
+      margin: 0 auto;
+    }
+
+    .panel {
+      display: none;
+      padding: 36px;
+      border: 1px solid rgba(219, 229, 234, 0.9);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      animation: panelIn 180ms ease-out;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes panelIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.12;
+    }
+
+    h3 {
+      margin: 28px 0 12px;
+      font-size: 20px;
+    }
+
+    p {
+      line-height: 1.7;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin: 14px 0 26px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fbfdfe;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .card p,
+    .card ul {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin: 7px 0;
+      line-height: 1.55;
+    }
+
+    code {
+      padding: 2px 5px;
+      border-radius: 5px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92em;
+    }
+
+    pre {
+      overflow-x: auto;
+      margin: 14px 0;
+      padding: 18px;
+      border-radius: 12px;
+      color: var(--code-text);
+      background: var(--code);
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    pre code {
+      padding: 0;
+      color: inherit;
+      background: transparent;
+      font-size: 13px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .status {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fbfdfe;
+    }
+
+    .status strong {
+      flex: 0 0 74px;
+      color: var(--primary);
+    }
+
+    .tip {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background: #fff9ed;
+      color: #68542f;
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 100vw;
+        overflow-x: hidden;
+      }
+
+      .sidebar {
+        position: relative;
+        width: 100%;
+        max-width: 100vw;
+        min-width: 0;
+        height: auto;
+        overflow: hidden;
+        padding: 14px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand {
+        width: 100%;
+        margin-bottom: 12px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+      }
+
+      .menu {
+        display: flex;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+
+      .menu-button {
+        flex: 0 0 170px;
+        min-height: 44px;
+      }
+
+      .content {
+        width: 100%;
+        max-width: 100vw;
+        min-width: 0;
+        overflow: hidden;
+        padding: 18px;
+      }
+
+      .content-inner {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .panel {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 24px 20px;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .brand p {
+        display: none;
+      }
+
+      .grid,
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar" aria-label="Témakörök">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <h1>Fejlesztői súgó</h1>
+          <p>Általános útmutató és példák</p>
+        </div>
+      </div>
+
+      <nav class="menu" aria-label="Súgó témakörei">
+        <button class="menu-button active" type="button" data-target="java-cli">
+          <span class="menu-number">01</span>
+          <span>Java CLI</span>
+        </button>
+        <button class="menu-button" type="button" data-target="javafx">
+          <span class="menu-number">02</span>
+          <span>JavaFX</span>
+        </button>
+        <button class="menu-button" type="button" data-target="backend">
+          <span class="menu-number">03</span>
+          <span>Backend</span>
+        </button>
+        <button class="menu-button" type="button" data-target="frontend-routing">
+          <span class="menu-number">04</span>
+          <span>Frontend routing</span>
+        </button>
+        <button class="menu-button" type="button" data-target="axios">
+          <span class="menu-number">05</span>
+          <span>Fetch API és React</span>
+        </button>
+        <button class="menu-button" type="button" data-target="css">
+          <span class="menu-number">06</span>
+          <span>CSS és kártyák</span>
+        </button>
+      </nav>
+    </aside>
+
+    <section class="content">
+      <div class="content-inner">
+        <article class="panel active" id="java-cli">
+          <p class="eyebrow">Java konzolos alkalmazás</p>
+          <h2>CSV beolvasás és adatelemzés</h2>
+          <p class="lead">Először határozd meg az adatmodell osztályát, majd ezt építsd fel soronként egy általános fájlbeolvasó ciklussal.</p>
+
+          <div class="grid">
+            <section class="card">
+              <h3>Sorok feldolgozása</h3>
+              <pre><code>try (Scanner scanner = new Scanner(
+  new File("&lt;fajlnev.csv&gt;"),
+  StandardCharsets.UTF_8
+)) {
+  if (scanner.hasNextLine()) {
+    scanner.nextLine(); // fejléc átugrása
+  }
+
+  while (scanner.hasNextLine()) {
+    String line = scanner.nextLine();
+    String[] fields = line.split("&lt;szeparator&gt;", -1);
+    // Adatobjektum létrehozása a mezők alapján
+  }
+}</code></pre>
+            </section>
+
+            <section class="card">
+              <h3>Javasolt tervezés</h3>
+              <ul>
+                <li>Készíts külön osztályt a sorokhoz.</li>
+                <li>A számokat <code>parse*</code> metódusokkal alakítsd típussá.</li>
+                <li>A dátumhoz válassz <code>LocalDate</code> típust.</li>
+                <li>A fejlécet külön kezeld, vagy hagyd ki az első sorban.</li>
+                <li>Hibás sor esetén adj érthető figyelmeztetést.</li>
+              </ul>
+            </section>
+          </div>
+
+          <h3>Műveleti minták</h3>
+          <div class="grid">
+            <section class="card">
+              <h3>Maximum és szűrés</h3>
+              <pre><code>Optional&lt;T&gt; result = records.stream()
+  .filter(item -> &lt;feltetel&gt;)
+  .max(Comparator.comparing(T::getNumberField));</code></pre>
+            </section>
+
+            <section class="card">
+              <h3>Egyedi értékek</h3>
+              <pre><code>Set&lt;String&gt; uniqueValues = records.stream()
+  .map(T::getStringField)
+  .collect(Collectors.toSet());</code></pre>
+            </section>
+
+            <section class="card">
+              <h3>Rendezés és csoportosítás</h3>
+              <pre><code>records.sort(Comparator
+  .comparing(T::getNumberField)
+  .reversed());
+
+Map&lt;String, Long&gt; counts = records.stream()
+  .collect(Collectors.groupingBy(
+    T::getYearField,
+    Collectors.counting()
+  ));</code></pre>
+            </section>
+
+            <section class="card">
+              <h3>Fájlba mentés</h3>
+              <pre><code>try (PrintWriter writer = new PrintWriter(
+  "&lt;kimeneti-fajl.txt&gt;",
+  StandardCharsets.UTF_8
+)) {
+  for (T item : &lt;szurtLista&gt;) {
+    writer.println(item);
+  }
+}</code></pre>
+            </section>
+          </div>
+
+          <div class="tip">Mielőtt implementálnád a rendezést vagy a szűrést, tisztázd az eredeti oszlop típusát és a helyes összehasonlítási szabályt.</div>
+        </article>
+
+        <article class="panel" id="javafx">
+          <p class="eyebrow">Grafikus Java alkalmazás</p>
+          <h2>JavaFX felület és kijelölés</h2>
+          <p class="lead">Tervezd az ablakot reszponzív táblázatok és listák köré. A választott mód határozza meg, mit mutat a bal lista és milyen adatok kerülnek a jobb oldalra.</p>
+
+          <div class="grid">
+            <section class="card">
+              <h3>Felépítés</h3>
+              <ul>
+                <li><code>BorderPane</code> vagy <code>VBox</code>/<code>HBox</code> alaplayout</li>
+                <li><code>MenuBar</code> a fájl- és súgóműveletekhez</li>
+                <li><code>RadioButton</code> és közös <code>ToggleGroup</code></li>
+                <li>Két <code>ListView</code> egymás mellett</li>
+                <li>A listák méretei legyenek kombinálhatók az ablakkal</li>
+              </ul>
+            </section>
+
+            <section class="card">
+              <h3>Fájl megnyitása</h3>
+              <pre><code>FileChooser chooser = new FileChooser();
+chooser.setTitle("&lt;ablakcím&gt;");
+chooser.getExtensionFilters().add(
+  new FileChooser.ExtensionFilter(
+    "CSV fájlok", "*.csv"
+  )
+);
+
+File selectedFile = chooser.showOpenDialog(stage);
+if (selectedFile != null) {
+  // A kiválasztott fájl feldolgozása
+}</code></pre>
+            </section>
+          </div>
+
+          <h3>Kijelölt elem változásának figyelése</h3>
+          <pre><code>leftList.getSelectionModel()
+  .selectedItemProperty()
+  .addListener((observable, oldValue, selected) -> {
+    if (selected != null) {
+      // Jobb lista frissítése a kiválasztott elem alapján
+    }
+  });</code></pre>
+
+          <div class="grid">
+            <section class="card">
+              <h3>Első nézet</h3>
+              <p>Döntsd el, mely rádiógomb legyen alapértelmezetten aktív, majd töltsd a bal listát ennek megfelelő adatkörből.</p>
+            </section>
+            <section class="card">
+              <h3>Kapcsolódó adatok</h3>
+              <p>A kiválasztott elemhez készíts leképezést vagy szűrt listát a jobb oldali <code>ListView</code> számára.</p>
+            </section>
+            <section class="card">
+              <h3>ABC rendezés</h3>
+              <p>Ha a feladat nevek listáját várja, használj rendezett adatszerkezetet vagy sort összehasonlítóval.</p>
+            </section>
+            <section class="card">
+              <h3>Információs ablak</h3>
+              <pre><code>Alert alert = new Alert(Alert.AlertType.INFORMATION);
+alert.setTitle("&lt;ablakcím&gt;");
+alert.setHeaderText(null);
+alert.setContentText("&lt;súgószöveg&gt;");
+alert.showAndWait();</code></pre>
+            </section>
+          </div>
+
+          <div class="tip">Előbb a modell és a kijelölési esemény működjön, utána állítsd be a pontos méreteket, gyorsbillentyűket és menüműveleteket.</div>
+        </article>
+
+        <article class="panel" id="backend">
+          <p class="eyebrow">Szerveroldali fejlesztés</p>
+          <h2>Express és HTTP API tervezés</h2>
+          <p class="lead">Először a végpont szerepét és bemeneti adatait határozd meg, utána készíts paraméterezett adatbázis-lekérdezést és egységes választ.</p>
+
+          <h3>Végpont váza</h3>
+          <pre><code>db.query(
+  '&lt;SQL lekérdezés helyőrzőkkel&gt;',
+  [input]
+)</code></pre>
+
+          <h3>HTTP státuszkódok</h3>
+          <div class="status-grid">
+            <div class="status"><strong>200</strong><span>Sikeres lekérdezés vagy módosítás.</span></div>
+            <div class="status"><strong>201</strong><span>Új erőforrás létrejött.</span></div>
+            <div class="status"><strong>400</strong><span>Hiányzó vagy hibás kérésadat.</span></div>
+            <div class="status"><strong>404</strong><span>Erőforrás vagy útvonal nem található.</span></div>
+            <div class="status"><strong>500</strong><span>Kiszolgáló vagy adatbázishiba.</span></div>
+          </div>
+
+          <h3>Adatbázis ötletek</h3>
+          <div class="grid">
+            <section class="card">
+              <h3>Felsorolás</h3>
+              <p><code>SELECT</code> + rendezés. Döntsd el, mely oszlopot kell használni a sorrendhez.</p>
+            </section>
+            <section class="card">
+              <h3>Kapcsolt adatok</h3>
+              <p>Kapcsolótábla és idegen kulcsok esetén használj <code>JOIN</code>-t.</p>
+            </section>
+            <section class="card">
+              <h3>Keresés</h3>
+              <p>Több szöveges mezőben <code>LIKE</code> vagy teljes szöveges keresés kombinálható.</p>
+            </section>
+            <section class="card">
+              <h3>Létrehozás és módosítás</h3>
+              <p><code>INSERT</code> és <code>UPDATE</code> előtt ellenőrizd a kötelező és opcionális mezőket.</p>
+            </section>
+          </div>
+
+          <div class="tip">A beküldött értékeket ne illeszd közvetlenül az SQL szövegbe. Használj paraméterhelyőrzőt, és minden módosítás előtt ellenőrizd az érintett rekord azonosítóját.</div>
+        </article>
+
+        <article class="panel" id="frontend-routing">
+          <p class="eyebrow">React és React Router</p>
+          <h2>Útvonalak tervezése</h2>
+          <p class="lead">Az útvonalakat a feladat szerepei szerint alakítsd: főnézet, részletek nézet és keresési vagy találati nézet külön felülettel.</p>
+
+          <h3>Általános route-szerkezet</h3>
+          <pre><code>&lt;BrowserRouter&gt;
+  &lt;Routes&gt;
+    &lt;Route path="/" element={&lt;&lt;MainPage /&gt;&gt;} /&gt;
+    &lt;Route path="/&lt;nézet&gt;/:&lt;azonosító&gt;" element={&lt;&lt;DetailPage /&gt;&gt;} /&gt;
+    &lt;Route path="/&lt;keresés&gt;/:&lt;kifejezés&gt;" element={&lt;&lt;SearchPage /&gt;&gt;} /&gt;
+  &lt;/Routes&gt;
+&lt;/BrowserRouter&gt;</code></pre>
+
+          <div class="grid">
+            <section class="card">
+              <h3>Útvonalparaméter</h3>
+              <pre><code>const { &lt;paraméterNév&gt; } = useParams()</code></pre>
+            </section>
+            <section class="card">
+              <h3>Programozott navigáció</h3>
+              <pre><code>const navigate = useNavigate()
+navigate(`/${&lt;nézet&gt;}/${&lt;azonosító&gt;}`)</code></pre>
+            </section>
+            <section class="card">
+              <h3>Keresési minőség</h3>
+              <p>Keresés előtt ellenőrizd a minimális szövegméretet és a whitespace karakterek eltávolítását.</p>
+            </section>
+            <section class="card">
+              <h3>Állapotok</h3>
+              <p>Készíts betöltés, üres találat, hiba és normál eredmény ábrázolást.</p>
+            </section>
+          </div>
+        </article>
+
+        <article class="panel" id="axios">
+          <p class="eyebrow">React és Fetch API</p>
+          <h2>Fetch API és válaszkezelés</h2>
+          <p class="lead">A Fetch API ugyanígy kéri le a JSON adatot és kezeli a betöltés, hibát és lezárást.</p>
+
+          <pre><code>fetch('&lt;API_URL&gt;')
+  .then((response) => {
+    if (!response.ok) {
+      throw new Error('&lt;hibaüzenet&gt;')
+    }
+    return response.json()
+  })
+  .then((data) => {
+    setItems(data)
+  })
+  .catch((error) => {
+    setError(error.message)
+  })
+  .finally(() => {
+    setLoading(false)
+  })</code></pre>
+
+          <div class="grid">
+            <section class="card">
+              <h3>Betöltés</h3>
+              <p>A kérés idejére mutass állapotjelzőt vagy szöveget.</p>
+            </section>
+            <section class="card">
+              <h3>Üres találat</h3>
+              <p>Ha az eredmény tömbje üres, adj értelmezhető üzenetet.</p>
+            </section>
+            <section class="card">
+              <h3>Hiba</h3>
+              <p>A felhasználónak általános üzenet, fejlesztőnek naplózható hibarészlet.</p>
+            </section>
+            <section class="card">
+              <h3>Paraméteres URL</h3>
+              <pre><code>fetch(`&lt;ALAP_URL&gt;/&lt;útvonal&gt;/${&lt;azonosító&gt;}`)
+  .then((response) => response.json())
+  .then((data) => setItem(data))
+  .catch((error) => setError(error.message))</code></pre>
+            </section>
+          </div>
+
+          <div class="tip">Az adatkérés URL-jét egy központi konfigurációban tárold, hogy később port vagy szervercím változásakor csak egy helyen kelljen módosítani.</div>
+        </article>
+
+        <article class="panel" id="css">
+          <p class="eyebrow">Reszponzív megjelenés</p>
+          <h2>CSS, rácsok és kártyák</h2>
+          <p class="lead">Először adj a felületnek világos hierarchiát és stabil méreteket, majd igazítsd az elrendezést töréspontokkal különböző képernyőkre.</p>
+
+          <h3>Kártya rács mintája</h3>
+          <pre><code>.card-grid {
+  display: grid;
+  grid-template-columns: repeat(&lt;oszlopszám&gt;, minmax(0, 1fr));
+  gap: &lt;térköz&gt;;
+}
+
+.card {
+  min-width: 0;
+  border-radius: &lt;sugár&gt;;
+  overflow: hidden;
+  box-shadow: &lt;árnyék&gt;;
+}</code></pre>
+
+          <h3>Háttér és tartalompanelek</h3>
+          <pre><code>.page {
+  min-height: 100vh;
+  background-image: url('&lt;háttérkép-útvonal&gt;');
+  background-size: cover;
+  background-position: center;
+}
+
+.content-panel {
+  width: min(&lt;maximum-szélesség&gt;, calc(100% - 32px));
+  margin-inline: auto;
+  border-radius: &lt;sugár&gt;;
+  background: &lt;áttetsző-háttér&gt;;
+}</code></pre>
+
+          <h3>Mobil töréspont</h3>
+          <pre><code>@media (max-width: &lt;szélesség&gt;) {
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .menu {
+    position: static;
+  }
+}</code></pre>
+
+          <div class="tip">Ne adjon a kártyának olyan szélességet vagy szövegtartást, amely más elemmel egymásra csúszik. Ellenőrizd mobilon a képek és hosszú címek méretét.</div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const buttons = document.querySelectorAll('.menu-button')
+    const panels = document.querySelectorAll('.panel')
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const targetId = button.dataset.target
+
+        buttons.forEach((item) => item.classList.remove('active'))
+        panels.forEach((panel) => panel.classList.remove('active'))
+
+        button.classList.add('active')
+        document.getElementById(targetId).classList.add('active')
+
+        if (window.innerWidth <= 820) {
+          document.querySelector('.content').scrollIntoView({ behavior: 'smooth' })
+        }
+      })
+    })
+  </script>
+</body>
+</html>
